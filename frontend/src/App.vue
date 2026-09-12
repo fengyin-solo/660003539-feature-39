@@ -4,6 +4,7 @@
       <h1 class="text-2xl font-bold text-cyan-400">SQL 查询可视化与执行计划分析器</h1>
       <p class="text-sm text-slate-500 mt-1">SQL语法解析 · 执行计划树 · ER图 · 复杂度评分 · 优化建议</p>
     </header>
+    <Legend />
     <div class="flex flex-col lg:flex-row gap-4 p-4">
       <div class="lg:w-2/5 space-y-4">
         <div class="bg-slate-800 rounded-lg p-4 border border-slate-700">
@@ -75,6 +76,8 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, defineComponent, h } from 'vue'
 import { useSQLStore, SQL_TEMPLATES, SCHEMA_TABLES } from './store/sql'
+import { planOpColor } from './legend'
+import Legend from './components/Legend.vue'
 
 const store = useSQLStore()
 const erCanvasRef = ref<HTMLCanvasElement | null>(null)
@@ -86,7 +89,7 @@ const PlanNode = defineComponent({
       if (!props.node) return null
       const n = props.node as any
       const indent = '  '.repeat(props.depth || 0)
-      const opColor = n.operation.includes('Scan') ? '#22c55e' : n.operation.includes('Join') ? '#f97316' : n.operation.includes('Sort') ? '#8b5cf6' : '#06b6d4'
+      const opColor = planOpColor(n.operation)
       return h('div', [
         h('div', { style: `padding-left: ${(props.depth || 0) * 20}px` }, [
           h('span', { style: 'color: #475569' }, indent.replace(/\s\s/g, '│ ').replace(/│ $/, '└─')),
